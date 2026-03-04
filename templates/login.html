@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Backend from Scratch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 class="main-title">Welcome Back</h1>
+            <p class="subtitle">Please login to access the dashboard</p>
+            <div class="divider"></div>
+
+            <div class="section">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="section">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required 
+                               style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:none;">
+                    </div>
+                    <div class="section">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required 
+                               style="width:100%; padding:10px; margin-bottom:25px; border-radius:6px; border:none;">
+                    </div>
+                    <div class="cta">
+                        <button type="submit" class="btn">Login</button>
+                    </div>
+                </form>
+                <p id="message" style="margin-top:20px; text-align:center; color:#f85149;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    message.style.color = "#238636";
+                    message.textContent = data.message;
+                    // Redirect to products or dashboard after login
+                    setTimeout(() => {
+                        window.location.href = "/"; // Change to dashboard URL if exists
+                    }, 1000);
+                } else {
+                    message.style.color = "#f85149";
+                    message.textContent = data.error;
+                }
+            } catch (err) {
+                message.style.color = "#f85149";
+                message.textContent = "An error occurred. Try again.";
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>

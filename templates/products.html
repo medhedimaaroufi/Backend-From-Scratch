@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Backend from Scratch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 class="main-title">Products</h1>
+            <p class="subtitle">Manage your products</p>
+            <div class="divider"></div>
+
+            <!-- Add Product Form -->
+            <div class="section">
+                <h2>Add New Product</h2>
+                <form id="addProductForm">
+                    <input type="text" id="productName" placeholder="Product Name" required
+                        style="width:100%; padding:10px; margin-bottom:10px; border-radius:6px; border:none;">
+                    <input type="number" step="0.01" id="productPrice" placeholder="Price" required
+                        style="width:100%; padding:10px; margin-bottom:15px; border-radius:6px; border:none;">
+                    <div class="cta">
+                        <button class="btn" type="submit">Add Product</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Products List -->
+            <div class="section">
+                <h2>All Products</h2>
+                <ul id="productsList"></ul>
+            </div>
+
+            <p id="message" style="text-align:center; margin-top:20px;"></p>
+        </div>
+    </div>
+
+    <script>
+        const tokenName = "{{ os.getenv('TOKEN_NAME', 'access_token') }}";
+
+        const addForm = document.getElementById("addProductForm");
+        const productsList = document.getElementById("productsList");
+        const message = document.getElementById("message");
+
+        // Fetch all products
+        async function fetchProducts() {
+            productsList.innerHTML = "";
+            try {
+                const res = await fetch("/api/products/");
+                const products = await res.json();
+
+                products.forEach(p => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <strong>${p.name}</strong> - $${p.price.toFixed(2)}
+                        <button data-id="${p.id}" class="btn" style="background:#bf0000; margin-left:10px;">Delete</button>
+                    `;
+                    productsList.appendChild(li);
+                });
+
+                // Add delete handlers
+                document.querySelectorAll("li button").forEach(btn => {
+                    btn.addEventListener("click", async () => {
+                        const id = btn.getAttribute("data-id");
+                        try {
+                            const res = await fetch(`/api/products/${id}`, {
+                                method: "DELETE",
+                                credentials: "include"
+                            });
+                            const data = await res.json();
+                            if(res.ok){
+                                message.style.color = "#238636";
+                                message.textContent = data.message;
+                                fetchProducts();
+                            } else {
+                                message.style.color = "#f85149";
+                                message.textContent = data.error;
+                            }
+                        } catch(err){
+                            message.style.color = "#f85149";
+                            message.textContent = "Error deleting product";
+                        }
+                    });
+                });
+
+            } catch(err) {
+                message.style.color = "#f85149";
+                message.textContent = "Error fetching products";
+            }
+        }
+
+        fetchProducts();
+
+        // Add new product
+        addForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("productName").value;
+            const price = parseFloat(document.getElementById("productPrice").value);
+
+            try {
+                const res = await fetch("/api/products/", {
+                    method: "POST",
+                    credentials: "include",  // send cookies
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ name, price })
+                });
+
+                const data = await res.json();
+                if(res.ok){
+                    message.style.color = "#238636";
+                    message.textContent = data.message;
+                    addForm.reset();
+                    fetchProducts();
+                } else {
+                    message.style.color = "#f85149";
+                    message.textContent = data.error;
+                }
+            } catch(err){
+                message.style.color = "#f85149";
+                message.textContent = "Error adding product";
+            }
+        });
+    </script>
+</body>
+</html>

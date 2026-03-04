@@ -1,0 +1,106 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Body */
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Container */
+.container {
+    width: 90%;
+    max-width: 900px;
+}
+
+/* Card */
+.card {
+    background: #161b22;
+    padding: 50px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Titles */
+.main-title {
+    font-size: 3rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8b949e;
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+/* Divider */
+.divider {
+    height: 1px;
+    background: #30363d;
+    margin-bottom: 30px;
+}
+
+/* Sections */
+.section {
+    margin-bottom: 30px;
+}
+
+.section h2 {
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    color: #58a6ff;
+}
+
+.section p {
+    line-height: 1.6;
+    color: #c9d1d9;
+}
+
+.section ul {
+    list-style: none;
+}
+
+.section li {
+    padding: 8px 0;
+    border-left: 3px solid #30363d;
+    padding-left: 12px;
+    margin-bottom: 8px;
+    transition: 0.3s;
+}
+
+.section li:hover {
+    border-left: 3px solid #58a6ff;
+}
+
+/* Button */
+.cta {
+    text-align: center;
+}
+
+.btn {
+    background: #238636;
+    color: white;
+    padding: 12px 35px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #2ea043;
+    transform: translateY(-2px);
+}
